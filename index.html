@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>作品集</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card-bg: #ffffff;
+      --text: #2c3e50;
+      --text-light: #7f8c8d;
+      --text-muted: #b0b8c0;
+      --border: #e8ecf0;
+      --accent: #2c3e50;
+      --tag-bg: #e8ecf0;
+      --tag-text: #5a6c7d;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --radius: 8px;
+      --font-serif: 'Noto Serif SC', serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .header {
+      text-align: center;
+      padding: 48px 24px 20px;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .site-title {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .site-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    /* 管理员工具栏 */
+    .admin-bar {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .admin-bar.visible { display: flex; }
+
+    .admin-badge {
+      font-size: 10px;
+      color: #e67e22;
+      background: #fef5e7;
+      padding: 2px 10px;
+      border-radius: 10px;
+      letter-spacing: 0.05em;
+    }
+
+    .add-btn, .export-btn {
+      padding: 6px 16px;
+      border: 1.5px dashed #b0b8c0;
+      background: transparent;
+      color: var(--text-light);
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: var(--font-sans);
+      white-space: nowrap;
+    }
+
+    .add-btn:hover, .export-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(44, 62, 80, 0.04);
+    }
+
+    .export-btn {
+      border-style: solid;
+      border-color: #e67e22;
+      color: #e67e22;
+    }
+
+    .export-btn:hover {
+      border-color: #d35400;
+      color: #d35400;
+      background: #fef5e7;
+    }
+
+    .filter-nav {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 6px 18px;
+      border: none;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: var(--font-sans);
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover { background: #d4dbe3; }
+    .filter-btn.active { background: var(--accent); color: #fff; }
+
+    .gallery {
+      padding: 24px 16px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+      columns: 3;
+      column-gap: 14px;
+    }
+
+    .gallery-card {
+      break-inside: avoid;
+      margin-bottom: 14px;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+
+    .gallery-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .gallery-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 120px;
+      background: linear-gradient(135deg, #dce3ea 0%, #c8d4e0 100%);
+    }
+
+    .gallery-card .card-title {
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--text-light);
+      letter-spacing: 0.02em;
+    }
+
+    .gallery-card.hidden { display: none; }
+
+    .card-delete {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.55);
+      color: #fff;
+      border: none;
+      font-size: 14px;
+      line-height: 24px;
+      text-align: center;
+      cursor: pointer;
+      display: none;
+    }
+
+    .card-delete.visible { display: block; }
+
+    .card-delete:hover { background: rgba(220, 50, 50, 0.85); }
+
+    .empty-state {
+      text-align: center;
+      padding: 80px 24px;
+      color: var(--text-muted);
+      column-span: all;
+    }
+
+    .empty-state p { font-size: 14px; }
+
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox.active { display: flex; }
+
+    .lightbox-img {
+      max-width: 90vw;
+      max-height: 90vh;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      font-size: 36px;
+      color: #fff;
+      background: none;
+      border: none;
+      cursor: pointer;
+      line-height: 1;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+
+    .lightbox-close:hover { opacity: 1; }
+
+    .lightbox-prev, .lightbox-next {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 48px;
+      color: #fff;
+      background: none;
+      border: none;
+      cursor: pointer;
+      opacity: 0.5;
+      transition: opacity 0.2s;
+      padding: 16px;
+    }
+
+    .lightbox-prev:hover, .lightbox-next:hover { opacity: 1; }
+    .lightbox-prev { left: 8px; }
+    .lightbox-next { right: 8px; }
+
+    .footer {
+      text-align: center;
+      padding: 32px 24px;
+      color: var(--text-muted);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+    }
+
+    .footer-lock {
+      display: inline-block;
+      margin-top: 6px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 11px;
+      transition: color 0.2s;
+      font-family: var(--font-sans);
+    }
+
+    .footer-lock:hover { color: var(--text-light); }
+
+    /* 弹窗 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      padding: 28px 24px 20px;
+      max-width: 440px;
+      width: 90%;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal h3 {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .modal .modal-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .modal .file-list {
+      max-height: 140px;
+      overflow-y: auto;
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: var(--text-light);
+      background: var(--bg);
+      border-radius: 6px;
+      padding: 10px 14px;
+    }
+
+    .modal .file-list li {
+      list-style: none;
+      padding: 2px 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .modal label {
+      display: block;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .modal select, .modal input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background: #fff;
+      margin-bottom: 18px;
+    }
+
+    .modal select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%237f8c8d'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      cursor: pointer;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .modal-btns button {
+      padding: 8px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all 0.2s ease;
+    }
+
+    .btn-cancel {
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      border: none;
+    }
+
+    .btn-cancel:hover { background: #d4dbe3; }
+
+    .btn-confirm {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+    }
+
+    .btn-confirm:hover { background: #3d5060; }
+
+    .modal .reminder {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #fef9e7;
+      border-radius: 6px;
+      font-size: 11px;
+      color: #8d6e2a;
+      line-height: 1.5;
+    }
+
+    .modal .error-msg {
+      color: #e74c3c;
+      font-size: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .gallery {
+        columns: 2;
+        padding: 20px 12px 32px;
+      }
+      .site-title { font-size: 24px; }
+      .card-delete { display: block; }
+    }
+
+    @media (max-width: 480px) {
+      .gallery {
+        columns: 1;
+        padding: 16px 10px 28px;
+      }
+      .header { padding: 32px 16px 20px; }
+      .site-title { font-size: 20px; }
+      .filter-btn, .add-btn, .export-btn { padding: 5px 14px; font-size: 12px; }
+      .lightbox-prev, .lightbox-next { font-size: 36px; padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <h1 class="site-title">臭猫ovo</h1>
+    <p class="site-subtitle">Illustration Portfolio</p>
+
+    <!-- 管理员工具栏（默认隐藏，输入密码后显示） -->
+    <div class="admin-bar" id="adminBar">
+      <span class="admin-badge">管理</span>
+      <button class="add-btn" id="addBtn">＋ 添加图片</button>
+      <button class="export-btn" id="exportBtn">⬆ 导出发布版</button>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/*" multiple style="display:none">
+
+    <nav class="filter-nav" id="filterNav">
+      <button class="filter-btn active" data-filter="all">全部</button>
+      <button class="filter-btn" data-filter="liren">立绘</button>
+      <button class="filter-btn" data-filter="bust">胸像</button>
+      <button class="filter-btn" data-filter="head">大头</button>
+      <button class="filter-btn" data-filter="outfit">定制服设</button>
+    </nav>
+  </header>
+
+  <main class="gallery" id="gallery">
+    <div class="empty-state" id="emptyState">
+      <p>还没有作品，点击上方「＋ 添加图片」开始</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 臭猫ovo</p>
+    <button class="footer-lock" id="lockBtn" title="管理员登录">🔒 管理</button>
+  </footer>
+
+  <!-- 灯箱 -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose">&times;</button>
+    <button class="lightbox-prev" id="lightboxPrev">&lsaquo;</button>
+    <button class="lightbox-next" id="lightboxNext">&rsaquo;</button>
+    <img class="lightbox-img" id="lightboxImg" src="" alt="">
+  </div>
+
+  <!-- 密码弹窗 -->
+  <div class="modal-overlay" id="pwdOverlay">
+    <div class="modal">
+      <h3>管理员登录</h3>
+      <p class="modal-hint">输入密码以编辑作品内容</p>
+      <input type="password" id="pwdInput" placeholder="请输入管理密码">
+      <p class="error-msg" id="pwdError">密码错误，请重试</p>
+      <div class="modal-btns">
+        <button class="btn-cancel" id="pwdCancel">取消</button>
+        <button class="btn-confirm" id="pwdConfirm">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加图片弹窗 -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h3>添加作品</h3>
+      <p class="modal-hint" id="modalHint">已选择 0 张图片</p>
+      <ul class="file-list" id="fileList"></ul>
+      <label for="categorySelect">选择分类</label>
+      <select id="categorySelect">
+        <option value="liren">立绘</option>
+        <option value="bust">胸像</option>
+        <option value="head">大头</option>
+        <option value="outfit">定制服设</option>
+      </select>
+      <div class="modal-btns">
+        <button class="btn-cancel" id="modalCancel">取消</button>
+        <button class="btn-confirm" id="modalConfirm">确认添加</button>
+      </div>
+      <div class="reminder">💡 提示：添加的图片文件会保存在 images 文件夹中。建议先将图片放入 images 文件夹，再通过此按钮添加。这样导出发布版时图片路径是正确的。</div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ========== 配置 ==========
+      // 【在这里修改你的管理员密码】
+      const ADMIN_PASSWORD = 'mima123';
+      // 【在这里修改你的名字】
+      const SITE_TITLE = '臭猫ovo';
+      const SITE_COPYRIGHT = '臭猫ovo';
+      // ==========================
+
+      const STORAGE_KEY = 'portfolio_artworks';
+      const ADMIN_KEY = 'portfolio_admin';
+
+      // === DOM ===
+      const gallery = document.getElementById('gallery');
+      const adminBar = document.getElementById('adminBar');
+      const addBtn = document.getElementById('addBtn');
+      const exportBtn = document.getElementById('exportBtn');
+      const fileInput = document.getElementById('fileInput');
+      const modalOverlay = document.getElementById('modalOverlay');
+      const modalHint = document.getElementById('modalHint');
+      const fileListEl = document.getElementById('fileList');
+      const categorySelect = document.getElementById('categorySelect');
+      const modalCancel = document.getElementById('modalCancel');
+      const modalConfirm = document.getElementById('modalConfirm');
+      const lockBtn = document.getElementById('lockBtn');
+      const pwdOverlay = document.getElementById('pwdOverlay');
+      const pwdInput = document.getElementById('pwdInput');
+      const pwdError = document.getElementById('pwdError');
+      const pwdCancel = document.getElementById('pwdCancel');
+      const pwdConfirm = document.getElementById('pwdConfirm');
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxClose = document.getElementById('lightboxClose');
+      const lightboxPrev = document.getElementById('lightboxPrev');
+      const lightboxNext = document.getElementById('lightboxNext');
+
+      let pendingFiles = [];
+      let isAdmin = false;
+
+      // === 管理员登录 ===
+      function checkAdmin() {
+        return sessionStorage.getItem(ADMIN_KEY) === '1';
+      }
+
+      function setAdmin(val) {
+        isAdmin = val;
+        if (val) {
+          sessionStorage.setItem(ADMIN_KEY, '1');
+          adminBar.classList.add('visible');
+          document.querySelectorAll('.card-delete').forEach(b => b.classList.add('visible'));
+        } else {
+          sessionStorage.removeItem(ADMIN_KEY);
+          adminBar.classList.remove('visible');
+          document.querySelectorAll('.card-delete').forEach(b => b.classList.remove('visible'));
+        }
+      }
+
+      lockBtn.addEventListener('click', () => {
+        if (checkAdmin()) {
+          // 已登录，退出管理
+          setAdmin(false);
+          lockBtn.textContent = '🔒 管理';
+          return;
+        }
+        pwdInput.value = '';
+        pwdError.style.display = 'none';
+        pwdOverlay.classList.add('active');
+        setTimeout(() => pwdInput.focus(), 100);
+      });
+
+      pwdCancel.addEventListener('click', () => {
+        pwdOverlay.classList.remove('active');
+      });
+
+      pwdOverlay.addEventListener('click', (e) => {
+        if (e.target === pwdOverlay) pwdOverlay.classList.remove('active');
+      });
+
+      pwdConfirm.addEventListener('click', () => {
+        if (pwdInput.value === ADMIN_PASSWORD) {
+          setAdmin(true);
+          lockBtn.textContent = '🔓 退出管理';
+          pwdOverlay.classList.remove('active');
+        } else {
+          pwdError.style.display = 'block';
+          pwdInput.value = '';
+          pwdInput.focus();
+        }
+      });
+
+      pwdInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') pwdConfirm.click();
+      });
+
+      // === 数据管理 ===
+      function loadArtworks() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveArtworks(artworks) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(artworks));
+      }
+
+      // === 渲染 ===
+      function renderAll() {
+        const artworks = loadArtworks();
+        gallery.innerHTML = '';
+
+        if (artworks.length === 0) {
+          gallery.innerHTML = '<div class="empty-state"><p>还没有作品，点击上方「＋ 添加图片」开始</p></div>';
+        } else {
+          artworks.forEach((aw, index) => {
+            gallery.appendChild(createCard(aw, index));
+          });
+        }
+
+        filterBtns.forEach(b => b.classList.remove('active'));
+        const allBtn = document.querySelector('[data-filter="all"]');
+        if (allBtn) allBtn.classList.add('active');
+
+        // 恢复管理状态
+        if (checkAdmin()) {
+          adminBar.classList.add('visible');
+          lockBtn.textContent = '🔓 退出管理';
+          document.querySelectorAll('.card-delete').forEach(b => b.classList.add('visible'));
+        }
+      }
+
+      function createCard(artwork, index) {
+        const card = document.createElement('article');
+        card.className = 'gallery-card';
+        card.dataset.category = artwork.category;
+
+        const img = document.createElement('img');
+        img.src = artwork.blobUrl || artwork.src;
+        img.alt = artwork.title;
+        img.loading = 'lazy';
+        img.addEventListener('error', function() {
+          if (!this.src.endsWith('.svg')) {
+            this.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"/>';
+          }
+        });
+
+        const title = document.createElement('div');
+        title.className = 'card-title';
+        title.textContent = artwork.title;
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'card-delete';
+        if (checkAdmin()) delBtn.classList.add('visible');
+        delBtn.textContent = '×';
+        delBtn.title = '删除此作品';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          removeArtwork(index);
+        });
+
+        card.appendChild(img);
+        card.appendChild(title);
+        card.appendChild(delBtn);
+        return card;
+      }
+
+      function removeArtwork(index) {
+        const artworks = loadArtworks();
+        artworks.splice(index, 1);
+        saveArtworks(artworks);
+        renderAll();
+      }
+
+      // === 添加流程 ===
+      addBtn.addEventListener('click', () => {
+        fileInput.click();
+      });
+
+      fileInput.addEventListener('change', () => {
+        pendingFiles = Array.from(fileInput.files);
+        if (pendingFiles.length === 0) return;
+
+        modalHint.textContent = '已选择 ' + pendingFiles.length + ' 张图片';
+        fileListEl.innerHTML = pendingFiles.map(f =>
+          '<li>' + f.name + '</li>'
+        ).join('');
+        categorySelect.value = 'liren';
+        modalOverlay.classList.add('active');
+        fileInput.value = '';
+      });
+
+      modalCancel.addEventListener('click', () => {
+        modalOverlay.classList.remove('active');
+        pendingFiles = [];
+      });
+
+      modalOverlay.addEventListener('click', (e) => {
+        if (e.target === modalOverlay) {
+          modalOverlay.classList.remove('active');
+          pendingFiles = [];
+        }
+      });
+
+      modalConfirm.addEventListener('click', () => {
+        if (pendingFiles.length === 0) return;
+
+        const category = categorySelect.value;
+        const categoryNames = { liren: '立绘', bust: '胸像', head: '大头', outfit: '定制服设' };
+        const catName = categoryNames[category] || category;
+
+        const artworks = loadArtworks();
+
+        pendingFiles.forEach(file => {
+          const nameWithoutExt = file.name.replace(/\.[^.]+$/, '');
+          artworks.push({
+            src: 'images/' + file.name,
+            blobUrl: URL.createObjectURL(file),
+            category: category,
+            title: catName + ' — ' + nameWithoutExt,
+          });
+        });
+
+        saveArtworks(artworks);
+        renderAll();
+        modalOverlay.classList.remove('active');
+        pendingFiles = [];
+      });
+
+      // === 导出发布版 ===
+      exportBtn.addEventListener('click', () => {
+        const artworks = loadArtworks();
+        if (artworks.length === 0) {
+          alert('还没有作品，请先添加作品再导出。');
+          return;
+        }
+
+        // 生成固化数据的作品列表
+        const artworksJson = JSON.stringify(artworks.map(aw => ({
+          src: aw.src,
+          category: aw.category,
+          title: aw.title,
+        })));
+
+        const publishHtml = generatePublishHtml(artworksJson);
+        const blob = new Blob([publishHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      function generatePublishHtml(artworksJson) {
+        return '<!DOCTYPE html>\n' +
+'<html lang="zh-CN">\n' +
+'<head>\n' +
+'  <meta charset="UTF-8">\n' +
+'  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+'  <title>作品集</title>\n' +
+'  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">\n' +
+'  <style>\n' +
+'    :root {\n' +
+'      --bg: #f5f7fa;\n' +
+'      --card-bg: #ffffff;\n' +
+'      --text: #2c3e50;\n' +
+'      --text-light: #7f8c8d;\n' +
+'      --text-muted: #b0b8c0;\n' +
+'      --tag-bg: #e8ecf0;\n' +
+'      --tag-text: #5a6c7d;\n' +
+'      --accent: #2c3e50;\n' +
+'      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);\n' +
+'      --radius: 8px;\n' +
+'      --font-serif: \'Noto Serif SC\', serif;\n' +
+'      --font-sans: -apple-system, BlinkMacSystemFont, \'Segoe UI\', system-ui, sans-serif;\n' +
+'    }\n' +
+'    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }\n' +
+'    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }\n' +
+'    body { font-family: var(--font-sans); background: var(--bg); color: var(--text); line-height: 1.6; }\n' +
+'    .header { text-align: center; padding: 48px 24px 28px; background: var(--card-bg); border-bottom: 1px solid #e8ecf0; }\n' +
+'    .site-title { font-family: var(--font-serif); font-size: 28px; font-weight: 600; letter-spacing: 0.15em; color: var(--text); }\n' +
+'    .site-subtitle { font-size: 12px; color: var(--text-muted); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 20px; }\n' +
+'    .filter-nav { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }\n' +
+'    .filter-btn { padding: 6px 18px; border: none; background: var(--tag-bg); color: var(--tag-text); border-radius: 20px; font-size: 13px; cursor: pointer; transition: all 0.2s ease; font-family: var(--font-sans); }\n' +
+'    .filter-btn:hover { background: #d4dbe3; }\n' +
+'    .filter-btn.active { background: var(--accent); color: #fff; }\n' +
+'    .gallery { padding: 24px 16px 40px; max-width: 1100px; margin: 0 auto; columns: 3; column-gap: 14px; }\n' +
+'    .gallery-card { break-inside: avoid; margin-bottom: 14px; background: var(--card-bg); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }\n' +
+'    .gallery-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }\n' +
+'    .gallery-card img { display: block; width: 100%; height: auto; min-height: 120px; background: linear-gradient(135deg, #dce3ea 0%, #c8d4e0 100%); }\n' +
+'    .gallery-card .card-title { padding: 10px 14px; font-size: 12px; color: var(--text-light); }\n' +
+'    .gallery-card.hidden { display: none; }\n' +
+'    .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 1000; align-items: center; justify-content: center; }\n' +
+'    .lightbox.active { display: flex; }\n' +
+'    .lightbox-img { max-width: 90vw; max-height: 90vh; object-fit: contain; border-radius: 4px; }\n' +
+'    .lightbox-close { position: absolute; top: 20px; right: 24px; font-size: 36px; color: #fff; background: none; border: none; cursor: pointer; opacity: 0.7; }\n' +
+'    .lightbox-close:hover { opacity: 1; }\n' +
+'    .lightbox-prev, .lightbox-next { position: absolute; top: 50%; transform: translateY(-50%); font-size: 48px; color: #fff; background: none; border: none; cursor: pointer; opacity: 0.5; padding: 16px; }\n' +
+'    .lightbox-prev:hover, .lightbox-next:hover { opacity: 1; }\n' +
+'    .lightbox-prev { left: 8px; }\n' +
+'    .lightbox-next { right: 8px; }\n' +
+'    .footer { text-align: center; padding: 32px 24px; color: var(--text-muted); font-size: 11px; }\n' +
+'    @media (max-width: 768px) { .gallery { columns: 2; padding: 20px 12px 32px; } .site-title { font-size: 24px; } }\n' +
+'    @media (max-width: 480px) { .gallery { columns: 1; padding: 16px 10px 28px; } .header { padding: 32px 16px 20px; } .site-title { font-size: 20px; } .filter-btn { padding: 5px 14px; font-size: 12px; } .lightbox-prev, .lightbox-next { font-size: 36px; padding: 8px; } }\n' +
+'  </style>\n' +
+'</head>\n' +
+'<body>\n' +
+'  <header class="header">\n' +
+'    <h1 class="site-title">' + SITE_TITLE + '</h1>\n' +
+'    <p class="site-subtitle">Illustration Portfolio</p>\n' +
+'    <nav class="filter-nav">\n' +
+'      <button class="filter-btn active" data-filter="all">全部</button>\n' +
+'      <button class="filter-btn" data-filter="liren">立绘</button>\n' +
+'      <button class="filter-btn" data-filter="bust">胸像</button>\n' +
+'      <button class="filter-btn" data-filter="head">大头</button>\n' +
+'      <button class="filter-btn" data-filter="outfit">定制服设</button>\n' +
+'    </nav>\n' +
+'  </header>\n' +
+'  <main class="gallery" id="gallery"></main>\n' +
+'  <footer class="footer"><p>&copy; 2026 ' + SITE_COPYRIGHT + '</p></footer>\n' +
+'  <div class="lightbox" id="lightbox">\n' +
+'    <button class="lightbox-close">&times;</button>\n' +
+'    <button class="lightbox-prev">&lsaquo;</button>\n' +
+'    <button class="lightbox-next">&rsaquo;</button>\n' +
+'    <img class="lightbox-img" src="" alt="">\n' +
+'  </div>\n' +
+'  <script>\n' +
+'    (function() {\n' +
+'      var ARTWORKS = ' + artworksJson + ';\n' +
+'      var gallery = document.getElementById("gallery");\n' +
+'      var lightbox = document.getElementById("lightbox");\n' +
+'      var lightboxImg = lightbox.querySelector(".lightbox-img");\n' +
+'      var currentIndex = -1;\n' +
+'\n' +
+'      ARTWORKS.forEach(function(aw, i) {\n' +
+'        var card = document.createElement("article");\n' +
+'        card.className = "gallery-card";\n' +
+'        card.dataset.category = aw.category;\n' +
+'        var img = document.createElement("img");\n' +
+'        img.src = aw.src;\n' +
+'        img.alt = aw.title;\n' +
+'        img.loading = "lazy";\n' +
+'        img.addEventListener("error", function() {\n' +
+'          if (!this.src.endsWith(".svg")) this.src = \'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"/>\';\n' +
+'        });\n' +
+'        var title = document.createElement("div");\n' +
+'        title.className = "card-title";\n' +
+'        title.textContent = aw.title;\n' +
+'        card.appendChild(img);\n' +
+'        card.appendChild(title);\n' +
+'        gallery.appendChild(card);\n' +
+'      });\n' +
+'\n' +
+'      document.querySelectorAll(".filter-btn").forEach(function(btn) {\n' +
+'        btn.addEventListener("click", function() {\n' +
+'          var filter = this.dataset.filter;\n' +
+'          document.querySelectorAll(".filter-btn").forEach(function(b) { b.classList.remove("active"); });\n' +
+'          this.classList.add("active");\n' +
+'          document.querySelectorAll(".gallery-card").forEach(function(card) {\n' +
+'            card.classList.toggle("hidden", filter !== "all" && card.dataset.category !== filter);\n' +
+'          });\n' +
+'        });\n' +
+'      });\n' +
+'\n' +
+'      gallery.addEventListener("click", function(e) {\n' +
+'        var card = e.target.closest(".gallery-card");\n' +
+'        if (!card || card.classList.contains("hidden")) return;\n' +
+'        var visible = Array.from(document.querySelectorAll(".gallery-card")).filter(function(c) { return !c.classList.contains("hidden"); });\n' +
+'        currentIndex = visible.indexOf(card);\n' +
+'        showImage(visible);\n' +
+'        lightbox.classList.add("active");\n' +
+'        document.body.style.overflow = "hidden";\n' +
+'      });\n' +
+'\n' +
+'      function showImage(visible) {\n' +
+'        if (currentIndex < 0 || currentIndex >= visible.length) return;\n' +
+'        var img = visible[currentIndex].querySelector("img");\n' +
+'        if (img) { lightboxImg.src = img.src; lightboxImg.alt = img.alt; }\n' +
+'      }\n' +
+'\n' +
+'      function close() { lightbox.classList.remove("active"); document.body.style.overflow = ""; }\n' +
+'      function prev() { var v = Array.from(document.querySelectorAll(".gallery-card")).filter(function(c) { return !c.classList.contains("hidden"); }); if (v.length) { currentIndex = (currentIndex - 1 + v.length) % v.length; showImage(v); } }\n' +
+'      function next() { var v = Array.from(document.querySelectorAll(".gallery-card")).filter(function(c) { return !c.classList.contains("hidden"); }); if (v.length) { currentIndex = (currentIndex + 1) % v.length; showImage(v); } }\n' +
+'\n' +
+'      lightbox.querySelector(".lightbox-close").addEventListener("click", close);\n' +
+'      lightbox.querySelector(".lightbox-prev").addEventListener("click", prev);\n' +
+'      lightbox.querySelector(".lightbox-next").addEventListener("click", next);\n' +
+'      lightbox.addEventListener("click", function(e) { if (e.target === lightbox) close(); });\n' +
+'      document.addEventListener("keydown", function(e) {\n' +
+'        if (!lightbox.classList.contains("active")) return;\n' +
+'        if (e.key === "Escape") close();\n' +
+'        if (e.key === "ArrowLeft") prev();\n' +
+'        if (e.key === "ArrowRight") next();\n' +
+'      });\n' +
+'    })();\n' +
+'  </' + 'script>\n' +
+'</body>\n' +
+'</html>';
+      }
+
+      // === 分类筛选 ===
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.filter;
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          gallery.querySelectorAll('.gallery-card').forEach(card => {
+            card.classList.toggle('hidden', filter !== 'all' && card.dataset.category !== filter);
+          });
+        });
+      });
+
+      // === 灯箱 ===
+      let currentIndex = -1;
+
+      function getVisibleCards() {
+        return Array.from(gallery.querySelectorAll('.gallery-card')).filter(
+          c => !c.classList.contains('hidden')
+        );
+      }
+
+      gallery.addEventListener('click', (e) => {
+        const card = e.target.closest('.gallery-card');
+        if (!card || card.classList.contains('hidden')) return;
+
+        const visibleCards = getVisibleCards();
+        currentIndex = visibleCards.indexOf(card);
+        showLightboxImage(visibleCards);
+        lightbox.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      });
+
+      function showLightboxImage(visibleCards) {
+        if (currentIndex < 0 || currentIndex >= visibleCards.length) return;
+        const img = visibleCards[currentIndex].querySelector('img');
+        if (img) {
+          lightboxImg.src = img.src;
+          lightboxImg.alt = img.alt;
+        }
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
+      function prevImage() {
+        const visibleCards = getVisibleCards();
+        if (visibleCards.length === 0) return;
+        currentIndex = (currentIndex - 1 + visibleCards.length) % visibleCards.length;
+        showLightboxImage(visibleCards);
+      }
+
+      function nextImage() {
+        const visibleCards = getVisibleCards();
+        if (visibleCards.length === 0) return;
+        currentIndex = (currentIndex + 1) % visibleCards.length;
+        showLightboxImage(visibleCards);
+      }
+
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightboxPrev.addEventListener('click', prevImage);
+      lightboxNext.addEventListener('click', nextImage);
+
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!lightbox.classList.contains('active')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') prevImage();
+        if (e.key === 'ArrowRight') nextImage();
+      });
+
+      // === 初始加载 ===
+      function initLoad() {
+        const artworks = loadArtworks();
+        artworks.forEach(aw => {
+          if (!aw.blobUrl) aw.blobUrl = null;
+        });
+        renderAll();
+      }
+
+      initLoad();
+
+      // 暴露到全局方便调试
+      window._portfolio = {
+        load: loadArtworks,
+        save: saveArtworks,
+        render: renderAll,
+        reset: function() {
+          localStorage.removeItem(STORAGE_KEY);
+          renderAll();
+        },
+        clearAdmin: function() {
+          sessionStorage.removeItem(ADMIN_KEY);
+          setAdmin(false);
+          lockBtn.textContent = '🔒 管理';
+        }
+      };
+    })();
+  </script>
+
+</body>
+</html>
